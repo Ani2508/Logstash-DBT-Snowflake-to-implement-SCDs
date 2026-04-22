@@ -1,0 +1,50 @@
+Python Script:
+import csv
+from faker import Faker
+import random
+
+fake = Faker()
+segments    = ['Bronze','Silver','Gold','Platinum','Diamond']
+genders     = ['Male','Female','Non-binary']
+contacts    = ['Email','Phone','SMS','Mail']
+referrals   = ['Social Media','Friend','Advertisement','Website','Email Campaign']
+occupations = ['Engineer','Doctor','Teacher','Manager','Analyst',
+               'Designer','Nurse','Accountant','Developer','Consultant']
+
+def clean(text):  # Remove commas/quotes that break CSV parsing
+    return str(text).replace(',','').replace('"','').replace("'",'').strip()
+
+data = []
+for i in range(10000):
+    data.append([
+        i+1, clean(fake.name()), clean(fake.email()),
+        clean(fake.phone_number()), clean(fake.street_address()),
+        clean(fake.city()), clean(fake.state()), clean(fake.zipcode()),
+        clean(fake.country()),
+        fake.date_between(start_date='-5y').strftime('%Y-%m-%d'),
+        random.choice(['true','false']),
+        random.choice(segments),
+        round(random.uniform(20000,150000),2),
+        random.randint(0,10000),
+        fake.date_of_birth(minimum_age=18,maximum_age=80).strftime('%Y-%m-%d'),
+        random.choice(genders),
+        random.choice(occupations),
+        random.randint(300,850),
+        fake.date_between(start_date='-2y').strftime('%Y-%m-%d'),
+        random.choice(contacts),
+        round(random.uniform(0,50000),2),
+        random.choice(referrals)
+    ])
+
+with open('sample_customer_data.csv','w',newline='',encoding='utf-8') as f:
+    writer = csv.writer(f)
+    writer.writerow(['customer_id','customer_name','email','phone_number',
+                     'address','city','state','zip_code','country','join_date',
+                     'active','customer_segment','annual_income','loyalty_points',
+                     'date_of_birth','gender','occupation','credit_score',
+                     'last_purchase_date','preferred_contact',
+                     'account_balance','referral_source'])
+    writer.writerows(data)
+print(f'Generated {len(data)} records with 22 columns')
+# Output: Generated 10000 records with 22 columns
+
